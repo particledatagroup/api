@@ -611,7 +611,7 @@ class PdgParticle(PdgData):
                 raise
             # S063 has a lifetime entry but it's NULL
             if (not self.has_lifetime_entry) or (self.lifetime is None):
-                return 0.
+                return None
             return HBAR_IN_GEV_S / self.lifetime
 
     @property
@@ -627,7 +627,7 @@ class PdgParticle(PdgData):
                 raise
             # S063 has a lifetime entry but it's NULL
             if (not self.has_lifetime_entry) or (self.lifetime is None):
-                return 0.
+                return None
             err = self.lifetime_error
             if err is None:
                 return None
@@ -641,8 +641,8 @@ class PdgParticle(PdgData):
             Lifetime, or `None` if there is no best lifetime property and the
             API is not in pedantic mode. In non-pedantic mode, if there is no
             lifetime data, then the decay width will be used, if available. If
-            there is no width data either, then the particle is assumed to be
-            stable and a lifetime of infinity will be returned.
+            there is no width data either, then a lifetime of `None` will be
+            returned.
 
         Raises:
             :exc:`~pdg.errors.PdgNoDataError`: If there is no best lifetime
@@ -656,7 +656,7 @@ class PdgParticle(PdgData):
                 raise
             width = self.width
             if width is None:
-                return float('inf')
+                return None
             return HBAR_IN_GEV_S / width
 
     @property
@@ -681,7 +681,7 @@ class PdgParticle(PdgData):
             if self.api.pedantic:
                 raise
             if not self.has_width_entry:
-                return 0.
+                return None
             width, err = self.width, self.width_error
             if width is None or err is None:
                 return None

@@ -349,3 +349,10 @@ class TestData(unittest.TestCase):
         self.assertEqual(round(p.mass, 4), 5.8156)
         p = self.api.get_particle_by_mcid(-5112)
         self.assertEqual(round(p.mass, 4), 5.8156)
+
+    def test_unstable_hadron_lifetimes(self):
+        mcids = [9000221, 9010221, 9000111, 20113, 100111, 10221, 9000113, 423, 433, 10431, 20433, 513, 533]
+        for mcid in mcids:
+            p = self.api.get_particle_by_mcid(mcid)
+            self.assertIsNone(p.lifetime)
+            self.assertIsNone(p.width)
