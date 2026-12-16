@@ -2,7 +2,7 @@
 Definition of top-level particle container class.
 """
 
-from sqlalchemy import select, bindparam, distinct, func
+from sqlalchemy import select, bindparam, func
 from sqlalchemy import and_, or_
 from pdg.errors import PdgApiError, PdgNoDataError, PdgAmbiguousValueError
 from pdg.measurement import PdgMeasurement
@@ -348,7 +348,7 @@ class PdgParticle(PdgData):
             Iterator over particle property data.
         """
         pdgid_table = self.api.db.tables['pdgid']
-        query = select(distinct(pdgid_table.c.pdgid))
+        query = select(pdgid_table.c.pdgid).distinct()
         if require_summary_data or in_summary_table is not None:
             pdgdata_table = self.api.db.tables['pdgdata']
             query = query.join(pdgdata_table)

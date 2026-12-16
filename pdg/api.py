@@ -4,7 +4,7 @@ PDG API top-level class.
 
 import logging
 import sqlalchemy
-from sqlalchemy import func, select, bindparam, distinct, desc
+from sqlalchemy import func, select, bindparam, desc
 import pdg
 from pdg.errors import PdgAmbiguousValueError, PdgInvalidPdgIdError, PdgNoDataError
 from pdg.utils import parse_id
@@ -110,7 +110,8 @@ class PdgApi:
     def editions(self) -> list[str]:
         """List of all editions of the Review for which the database has data."""
         pdgdata_table = self.db.tables['pdgdata']
-        query = select(distinct(pdgdata_table.c.edition)).order_by(desc(pdgdata_table.c.edition))
+        query = (select(pdgdata_table.c.edition).distinct().order_by(desc(pdgdata_table.c.edition)))
+
         with self.engine.connect() as conn:
             return [e[0] for e in conn.execute(query).fetchall()]
 
@@ -281,7 +282,7 @@ class PdgApi:
             :class:`~pdg.particle.PdgParticle` object.
         """
         pdgparticle_table = self.db.tables['pdgparticle']
-        query = select(distinct(pdgparticle_table.c.pdgid))
+        query = select(pdgparticle_table.c.pdgid).distinct()
         query = query.where(pdgparticle_table.c.mcid == bindparam('mcid'))
         with self.engine.connect() as conn:
             matches = [p.pdgid for p in conn.execute(query, {'mcid': mcid})]
@@ -304,7 +305,7 @@ class PdgApi:
         """
         pdgid_table = self.db.tables['pdgid']
         pdgparticle_table = self.db.tables['pdgparticle']
-        query = select(distinct(pdgid_table.c.pdgid)).join(pdgparticle_table)
+        query = select(pdgid_table.c.pdgid).distinct().join(pdgparticle_table)
         query = query.where(pdgid_table.c.data_type == 'PART')
         query = query.order_by(pdgid_table.c.sort)
         with self.engine.connect() as conn:
